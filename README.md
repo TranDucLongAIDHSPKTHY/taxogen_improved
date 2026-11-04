@@ -11,6 +11,16 @@ The main results are produced by the commands below and written to
 `outputs/<dataset>/`, together with the exact config, package versions, git
 commit and sha256 of every input file (`outputs/<dataset>/runs/`).
 
+## Data
+
+The release
+[`improved_taxogen_v1`](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/releases/tag/improved_taxogen_v1)
+has `improved_taxogen_v1_data.zip` attached: the taxonomies (seed-42 trees,
+five seeds, and the added LLM and published-settings trees), the result files,
+the frozen annotation batch with its answer key, and the anonymized annotations
+(annotator codes only). Its `README.md` describes every folder. The raw
+datasets are not included.
+
 ## Analysis plan
 
 Commit [`86b3047`](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/tree/86b304793cf6d4582d27f753e5f87012cb63ee19)

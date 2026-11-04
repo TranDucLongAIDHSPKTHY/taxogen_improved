@@ -108,3 +108,10 @@ Before any reading of the test documents and before any annotation sheet.
 - MIT license (`LICENSE`).
 - This log, the annotation instructions and the Google Form text are now in English. The study used
   bilingual (Vietnamese and English) versions, which are in commit `86b3047`.
+
+## 2026-11-04 — Data release
+
+- `improved_taxogen_v1_data.zip` is attached to release `improved_taxogen_v1`: taxonomies, result
+  files, the frozen annotation batch with its answer key, and the annotations with annotator codes
+  only (no names, no submission times), published with the annotators' agreement. The human
+  evaluation results are reproduced exactly from the package.
