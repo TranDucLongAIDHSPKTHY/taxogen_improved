@@ -49,8 +49,6 @@ INTRUSION_CHECKS = [
 ]
 
 
-# ---------------------------------------------------------------- displayed terms
-
 def rerank(tax: Taxonomy, corpus: Corpus, top_k: int | None = None) -> tuple[Taxonomy, dict]:
     """Re-rank every node's terms with the shared CaseOLAP ranker so the terms
     shown to annotators are chosen the same way for every method. With top_k,
@@ -77,8 +75,6 @@ def rerank(tax: Taxonomy, corpus: Corpus, top_k: int | None = None) -> tuple[Tax
         node.terms = [corpus.terms[i] for i in rank_terms(corpus, ids, node_docs(node.id), sib_docs)]
     return out, {"terms_dropped": dropped}
 
-
-# ---------------------------------------------------------------- sampling
 
 @dataclass
 class SampleConfig:
@@ -155,8 +151,6 @@ def sample_items(taxonomies: dict[str, Taxonomy], cfg: SampleConfig) -> dict:
             "quotas": {"relation": rel_quota, "intrusion": int_quota}}
 
 
-# ---------------------------------------------------------------- batch
-
 def _pretty(terms) -> str:
     return ", ".join(t.replace("_", " ") for t in terms)
 
@@ -191,34 +185,29 @@ def build_batch(samples: dict, dataset: str, seed: int = 0, with_checks: bool = 
     return {"dataset": dataset, "codes": code_of, "relation": rel, "intrusion": intr}
 
 
-INSTRUCTIONS = """# Hướng dẫn chấm / Annotation instructions ({dataset})
+# The study used a bilingual (Vietnamese and English) version of these texts and of the
+# Google Form (tools/google_forms/create_form.gs); it is in commit 86b3047.
+INSTRUCTIONS = """# Annotation instructions ({dataset})
 
-Làm độc lập, trong một buổi. Không trao đổi về các câu hỏi với người chấm khác.
-Bạn không cần biết các cụm từ được tạo ra bằng phương pháp nào.
 Work alone, in one sitting. Do not discuss items with other annotators.
 You do not need to know how the terms were produced.
 
-## Phần 1 / Part 1: quan hệ cha-con / parent-child relation
-Mỗi câu có một nhóm từ CON (child) và một nhóm từ CHA (parent).
-Chọn `yes` nếu nhóm con mô tả một chủ đề hẹp hơn, thuộc về chủ đề của nhóm cha;
-ngược lại chọn `no`.
+## Part 1: parent-child relation
 Each item shows a CHILD term group and a PARENT term group. Answer `yes` if the
 child group describes a more specific topic that belongs under the parent
 topic; otherwise `no`.
 
-## Phần 2 / Part 2: từ lạc đề / term intrusion
-Mỗi câu có sáu cụm từ: năm cụm cùng một chủ đề, một cụm không cùng chủ đề.
-Chọn số thứ tự (1-6) của cụm từ lạc đề.
+## Part 2: term intrusion
 Each item shows six terms. Five share one topic; one does not. Answer with the
 number (1-6) of the term that does not belong.
 
-Nếu làm trên file CSV / If you use the CSV sheets: chỉ điền cột `answer`, đặt
-tên file `<mã người chấm>_relation.csv` và `<mã người chấm>_intrusion.csv`.
+If you use the CSV sheets, fill in only the `answer` column and name the files
+`<annotator code>_relation.csv` and `<annotator code>_intrusion.csv`.
 """
 
 SECTION_TITLES = {
-    "relation": "Phần 1: Quan hệ cha-con / Part 1: Parent-child relations",
-    "intrusion": "Phần 2: Từ lạc đề / Part 2: Term intrusion",
+    "relation": "Part 1: Parent-child relations",
+    "intrusion": "Part 2: Term intrusion",
 }
 
 
@@ -228,13 +217,12 @@ def forms_rows(batch: dict) -> list[dict]:
     rows = []
     for it in batch["relation"]:
         rows.append({"task": "relation", "item_id": it["item_id"], "section_title": SECTION_TITLES["relation"],
-                     "title": f"{it['item_id']}. CON / CHILD: {_pretty(it['child_terms'])}",
-                     "help": f"CHA / PARENT: {_pretty(it['parent_terms'])}  —  Nhóm con có thuộc chủ đề "
-                             f"của nhóm cha không? / Does the child belong under the parent?",
+                     "title": f"{it['item_id']}. CHILD: {_pretty(it['child_terms'])}",
+                     "help": f"PARENT: {_pretty(it['parent_terms'])}  -  Does the child belong under the parent?",
                      "choices": "yes|no"})
     for it in batch["intrusion"]:
         rows.append({"task": "intrusion", "item_id": it["item_id"], "section_title": SECTION_TITLES["intrusion"],
-                     "title": f"{it['item_id']}. Cụm từ nào lạc đề? / Which term does not belong?",
+                     "title": f"{it['item_id']}. Which term does not belong?",
                      "help": "",
                      "choices": "|".join(f"{j + 1}. {t.replace('_', ' ')}" for j, t in enumerate(it["terms"]))})
     return rows
@@ -283,6 +271,8 @@ def import_form_export(path, out_dir, prefix: str | None = None) -> dict[str, Pa
     import re
     df = pd.read_csv(path, dtype=str).fillna("")
     cols = list(df.columns)
+    # the exports collected in the study come from a bilingual form owned by a Google account in the
+    # Vietnamese locale, so the Vietnamese column names and answers are matched as well
     ann_col = next((c for c in cols if "annotator" in c.lower() or "mã người chấm" in c.lower()), None)
     ts_col = next((c for c in cols if c.lower() in ("timestamp", "dấu thời gian")), None)
     consent_col = next((c for c in cols if "consent" in c.lower() or "đồng ý tham gia" in c.lower()), None)
@@ -315,8 +305,6 @@ def import_form_export(path, out_dir, prefix: str | None = None) -> dict[str, Pa
             written[task] = p
     return written
 
-
-# ---------------------------------------------------------------- responses
 
 def file_manifest(paths) -> list[dict]:
     out = []
@@ -357,8 +345,6 @@ def validate_responses(long: pd.DataFrame, task: str, item_ids: list[str]) -> li
             issues.append(f"{ann}: {dup} duplicated items")
     return issues
 
-
-# ---------------------------------------------------------------- integrity
 
 def integrity_report(long: pd.DataFrame, task: str, key: dict, min_annotators: int = 8) -> dict:
     """Checks that genuine independent annotators pass and fabricated or
@@ -409,7 +395,7 @@ def integrity_report(long: pd.DataFrame, task: str, key: dict, min_annotators: i
     if n_ann >= 5 and len(count_vectors) == 1:
         flags.append(("critical", "every annotator has exactly the same answer counts"))
 
-    # pre-registered rule: two or more wrong attention
+    # rule fixed before collection: two or more wrong attention
     # checks exclude the annotator from this task; one slip does not
     failed = {}
     for ann in wide.index:
@@ -442,8 +428,6 @@ def integrity_report(long: pd.DataFrame, task: str, key: dict, min_annotators: i
     report["ok"] = not any(sev == "critical" for sev, _ in flags)
     return report
 
-
-# ---------------------------------------------------------------- analysis
 
 def correctness_table(long: pd.DataFrame, task: str, key: dict, exclude=()) -> pd.DataFrame:
     items = {it["item_id"]: it for it in key[task] if not it["is_check"]}
@@ -506,7 +490,7 @@ def analyze(long: pd.DataFrame, task: str, key: dict, n_boot: int = 5000, seed: 
 
 
 def primary_holm(results: dict[str, dict], alpha: float = 0.05) -> list[dict]:
-    """The pre-registered primary family: every
+    """The primary family of tests: every
     method comparison of every dataset and task, Holm-adjusted together.
     `results` maps a label such as 'dblp/relation' to the output of `analyze`.
     With an adjusted p below alpha the comparison reads 'a better' (positive

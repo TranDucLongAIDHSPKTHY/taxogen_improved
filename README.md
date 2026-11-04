@@ -7,9 +7,22 @@ are evaluated directly (automatic metrics, human judgments, Amazon category
 paths where available) and downstream (product recommendation on Amazon
 Reviews 2023).
 
-Every number in the paper is produced by one command below and written to
+The main results are produced by the commands below and written to
 `outputs/<dataset>/`, together with the exact config, package versions, git
 commit and sha256 of every input file (`outputs/<dataset>/runs/`).
+
+## Analysis plan
+
+Commit [`86b3047`](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/tree/86b304793cf6d4582d27f753e5f87012cb63ee19)
+fixed the methods, tuning grids, selection rule, ablation grid, matched-size
+comparison, statistical tests and dataset roles before the first test
+evaluation, and every main test evaluation ran on it with no local changes.
+It is a dated plan, not a registered protocol. A summary of the decision log
+is `docs/NHAT_KY.md`; the full log, in Vietnamese, is the same file at that
+commit. Later commits add the baselines under "Additional baselines" and the
+scripts under "Exploratory analyses"; otherwise they change only
+documentation, comments, the wording of the annotation materials, tests, the
+license and the ignore rules.
 
 ## Quick start (a few minutes, no downloads)
 
@@ -36,13 +49,16 @@ The toy dataset only shows that the pipeline runs; its numbers mean nothing.
 |---|---|---|---|
 | Amazon Fashion | development | `configs/amazon_fashion.yaml` | `python -m taxorec download --config configs/amazon_fashion.yaml` |
 | DBLP (TaxoGen release) | development | `configs/dblp.yaml` | `python -m taxorec download --config configs/dblp.yaml` (the [TaxoGen](https://github.com/franticnerd/taxogen) release from Google Drive, ~380 MB, sha256-verified) |
-| Amazon Baby Products | confirmation | `configs/baby_products.yaml` | `python -m taxorec download --config configs/baby_products.yaml` |
+| Amazon Baby Products | evaluation, partly held out | `configs/baby_products.yaml` | `python -m taxorec download --config configs/baby_products.yaml` |
 
 The design of TaxoGen-Improved was developed on the training and validation
-documents of the two development datasets. The confirmation dataset was not
-used before the method, its tuning grid and the selection rule were fixed
-(`docs/NHAT_KY.md`). Baby Products also has Amazon category paths for almost
-every product, which serve as a silver-standard hierarchy (`evaluation.gold`).
+documents of the two development datasets. In this version, nothing ran on Baby
+Products until the method, its tuning grid and the selection rule were fixed.
+It is only partly held out: an earlier feasibility phase tuned on another split
+of it, without reading its test part, and those validation documents may
+overlap the current test documents. Baby Products also has Amazon category
+paths for almost every product, which serve as a silver-standard hierarchy
+(`evaluation.gold`).
 
 ## Methods
 
@@ -57,6 +73,7 @@ and candidate vocabulary):
 | `hlda` | hierarchical LDA (nested Chinese restaurant process; tomotopy), a baseline of the TaxoGen paper |
 | `sbert_kmeans` | SBERT term vectors + recursive spherical k-means, no relation scoring |
 | `bertopic` | flat BERTopic topics (depth 1; reported at full size only) |
+| `llm_topdown` | LLM top-down: Qwen3-14B proposes the subtopics of each node (see "Additional baselines") |
 
 The ablation (`taxonomy.ablation`) crosses split (documents / terms) x
 clusterer (HDBSCAN / k-means) x relation scorer (none / cosine / BM25 /
@@ -126,6 +143,62 @@ Form from that file. The batch is frozen (`freeze`) before any link is sent;
 `analyze-human-eval` refuses to run on a batch that differs from the frozen
 one or on answers that fail the integrity checks.
 
+The instructions and the form are in English. The study used bilingual
+(Vietnamese and English) versions, which are in commit `86b3047`;
+`import-forms` still reads the exports of those forms.
+
+### Additional baselines
+
+After the main results, the LLM top-down baseline, TaxoGen with the published
+DBLP settings (K = 5, delta = 0.25, seeds 42, 0, 1) and document coverage on
+equal bases were added, with one more logged reading of the test documents
+(`amendment-1`). The main tables were not rebuilt.
+
+```bash
+ollama pull qwen3:14b                     # Q4_K_M, runs on one 16 GB GPU
+python tools/amendment1.py build-llm DATASET --seeds 42 0 1 2 3 --on build
+python tools/amendment1.py eval           # the extra test reading; a second one is refused
+```
+
+At each node the model runs at temperature 0 and receives a one-line corpus
+description, 100 sampled documents and the 300 most frequent candidate terms;
+the prompt is in `src/taxorec/models/llm_topdown.py`. Constrained decoding
+keeps every term among the candidates, and every request is cached in
+`outputs/_llm_cache`. The method is not tuned, and it receives a corpus
+description that the other methods lack.
+
+`eval` also expects the published-settings DBLP trees, which
+`python tools/exploratory/build_taxogen_paper_settings.py 42 0 1` builds on the
+build documents (about 9 hours per seed with single-threaded word2vec).
+`tools/amendment1.py calibrate-judge` repeats the check of the LLM judge, which
+failed calibration, so no reported result uses it.
+
+### Exploratory analyses
+
+The scripts in `tools/exploratory/` produced the post hoc analyses quoted in
+the paper. None of them reads the test documents: they use saved results,
+saved taxonomies, the train and validation documents, or the collected
+annotations. Run them from the repository root, e.g.
+`python tools/exploratory/exploratory_ablation_factorial.py outputs/_exploratory`
+(the usage line of each script gives its arguments).
+
+| script | analysis | input |
+|---|---|---|
+| `exploratory_ablation_factorial.py` | regression effects of the factorial ablation | saved ablation rows |
+| `exploratory_split_x_encoder.py` | document vs. term split crossed with SBERT vs. word2vec | builds on train, scores on val |
+| `exploratory_kmeans_vs_hdbscan.py` | k-means vs. HDBSCAN at matched size | builds on train, scores on val |
+| `exploratory_dblp_stability.py` | size and seed stability of the DBLP trees | saved trees, val; builds on train |
+| `exploratory_npmi_decomposition.py` | where the NPMI gap between the two main methods comes from | saved trees, val |
+| `exploratory_annotator_robustness.py` | relation-accuracy difference per annotator and leave-one-out | collected annotations |
+| `exploratory_relation_protocol.py` | relation accuracy by level and by majority vote | collected annotations |
+| `exploratory_tax_ties.py` | why taxonomy-only recommenders score zero | validation items |
+| `exploratory_example_llm_node.py`, `exploratory_example_term_split_nodes.py` | example nodes quoted in the paper | saved trees, val |
+| `pruning_depth.py` | levels removed when trees are pruned to the matched size | saved trees |
+| `build_taxogen_paper_settings.py` | TaxoGen with the published DBLP settings | build documents (nothing scored) |
+
+The annotations and answer keys are not in this repository, so the two
+annotation scripts need them in `outputs/<dataset>/human_eval/`.
+
 ## Reproducibility
 
 * Every command runs with `PYTHONHASHSEED=0` (the CLI restarts itself with it
@@ -144,12 +217,14 @@ configs/                 one YAML per dataset (+ shared _base_*.yaml)
 src/taxorec/
   cli.py                 the `python -m taxorec <command>` entry point
   pipelines.py           one function per command; fixed output locations
+  common.py              I/O, config loading, run records
   data.py                download, tokenization, phrases, Corpus, Amazon/DBLP loaders
   models/
     taxogen_improved.py  TaxoGen-Improved (the recursive builder; also sbert_kmeans, hclus, ablations)
     taxogen.py           TaxoGen by its original code (tools/taxogen_original/driver.py)
     hlda.py              hierarchical LDA
     bertopic_flat.py     flat BERTopic topics
+    llm_topdown.py       LLM top-down baseline
     recommenders.py      Popularity, ItemKNN, RP3beta, BPR-MF, Sem, Tax, Hybrid fusions
   taxonomy/
     tree.py              Taxonomy data structure (+ validation, pruning, I/O)
@@ -157,13 +232,17 @@ src/taxorec/
     evaluate.py          automatic metrics and item-to-path assignment
   human_eval.py          displayed terms, sampling, blinded sheets, integrity checks, statistics
   recommend.py           split, full-ranking metrics, tuning
+  llm.py                 cached chat client (Ollama, OpenAI)
+  llm_judge.py           LLM judge (failed calibration; not used for any result)
   stats.py               bootstrap, Holm, Wilson, Fleiss, Krippendorff
   toy.py                 synthetic smoke-test data
 tests/                   pytest suite (runs on synthetic data)
 tools/run_chain.sh       every step of one dataset, in order
 tools/google_forms/      Apps Script that builds the annotation form
 tools/taxogen_original/  set-up and driver of the original TaxoGen code
-docs/NHAT_KY.md          dated log of decisions and rule changes (Vietnamese)
+tools/amendment1.py      additions made after the main results
+tools/exploratory/       post hoc analyses quoted in the paper
+docs/NHAT_KY.md          summary of the decision log
 ```
 
 ## Protocol choices that matter
@@ -171,12 +250,12 @@ docs/NHAT_KY.md          dated log of decisions and rule changes (Vietnamese)
 * Same corpus and candidate vocabulary for every taxonomy method on a dataset.
 * Documents are split once into train (20%), val (30%) and test (50%):
   construction parameters are built on train and chosen on val with a
-  pre-registered rule (mean rank over NPMI, subsumption and sibling overlap,
+  rule fixed before testing (mean rank over NPMI, subsumption and sibling overlap,
   with minimum size and term coverage), before any human judgment; final
   taxonomies are built on train + val; the test documents are read once, by
   eval-taxonomy and the ablation (a second reading is refused and every
-  reading is logged). Every word2vec model is trained on the documents its
-  method is built from.
+  reading is logged), plus the `amendment-1` reading of the added baselines.
+  Every word2vec model is trained on the documents its method is built from.
 * Methods are compared at matched size (every taxonomy pruned to the smallest
   one's size, shallower and larger nodes first), for the automatic metrics and
   for the human-evaluation sample, with full-size numbers reported too, as
@@ -197,3 +276,12 @@ docs/NHAT_KY.md          dated log of decisions and rule changes (Vietnamese)
 * Recommendation hyper-parameters and fusion weights are tuned on the
   validation item only; the test item is scored once, over the full catalog,
   with pessimistic tie-breaking.
+
+## License
+
+The code of this repository is released under the MIT License (`LICENSE`).
+It does not include the original TaxoGen code, whose repository has no license
+file: `tools/taxogen_original/setup_original.py` downloads that code, and
+`tools/taxogen_original/original_code.patch` holds only the lines changed for
+Python 3, with their context. The datasets (Amazon Reviews 2023 and the DBLP
+release of TaxoGen) are not redistributed and keep the terms of their sources.

@@ -42,8 +42,6 @@ TAXOGEN_DBLP = {
 }
 
 
-# ---------------------------------------------------------------- download
-
 def sha256_of(path) -> str:
     import hashlib
     h = hashlib.sha256()
@@ -114,8 +112,6 @@ def download_dblp(input_dir, spec: dict = TAXOGEN_DBLP) -> dict[str, Path]:
             tmp.replace(dest)
     return {Path(m).stem: p for m, p in targets.items()}
 
-
-# ---------------------------------------------------------------- text
 
 _TOKEN_RE = re.compile(r"[a-z][a-z0-9]+")
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -279,8 +275,6 @@ class PhraseMerger:
                 i += 1
         return out
 
-
-# ---------------------------------------------------------------- corpus
 
 class DocStore:
     """Tokenized documents, one per line, with random access by doc id."""
@@ -461,8 +455,6 @@ def term_counts(token_docs: Iterable[list[str]], vocab: list[str]) -> sp.csr_mat
     return sp.csr_matrix((vals, (rows, cols)), shape=(n_docs, len(vocab)), dtype=np.float32)
 
 
-# ---------------------------------------------------------------- Amazon Reviews 2023
-
 def load_interactions(path, limit: int | None = None) -> pd.DataFrame:
     """(user, item, rating, timestamp) for every review, without the text,
     so millions of reviews fit in memory."""
@@ -543,8 +535,6 @@ def gold_category_paths(meta: pd.DataFrame) -> dict[str, tuple[str, ...]]:
     paths = {item: gold_path(cats) for item, cats in zip(meta["item_id"], meta["categories"])}
     return {item: p for item, p in paths.items() if p}
 
-
-# ---------------------------------------------------------------- DBLP (TaxoGen release)
 
 def dblp_corpus(papers_path, keywords_path, name: str = "dblp") -> Corpus:
     """The DBLP titles distributed with TaxoGen (already phrase-merged), with

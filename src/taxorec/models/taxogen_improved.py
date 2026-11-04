@@ -60,8 +60,6 @@ def relation_summary(tax: Taxonomy) -> dict:
     return out
 
 
-# ---------------------------------------------------------------- generic builder
-
 @dataclass
 class BuilderConfig:
     clusterer: str = "hdbscan"          # hdbscan | kmeans | agglomerative

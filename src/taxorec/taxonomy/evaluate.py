@@ -24,8 +24,6 @@ from taxorec.data import Corpus
 from taxorec.taxonomy.tree import ROOT, Taxonomy
 
 
-# ---------------------------------------------------------------- assignment
-
 def taxonomy_vocab(tax: Taxonomy) -> list[str]:
     return sorted(set().union(*(n.terms for n in tax.non_root()))) if tax.size else []
 
@@ -65,8 +63,6 @@ def assign_paths(tax: Taxonomy, counts: sp.csr_matrix, vocab: list[str], top_k: 
         frontier = nxt
     return [tuple(p) for p in paths]
 
-
-# ---------------------------------------------------------------- intrinsic
 
 def npmi(corpus: Corpus, term_ids) -> float:
     term_ids = np.asarray(term_ids, dtype=np.int64)
@@ -132,8 +128,6 @@ def evaluate_intrinsic(corpus: Corpus, tax: Taxonomy, top_k: int = 10) -> dict:
         "per_node_npmi": coherence,
     }
 
-
-# ---------------------------------------------------------------- external
 
 def labels_at_depth(paths: list[tuple], depth: int, unassigned_singletons: bool = True) -> list:
     """Cluster label of each item at a depth. Items whose path stops earlier

@@ -16,8 +16,6 @@ def topic_of(term):
     return term.split("_")[0]
 
 
-# ---------------------------------------------------------------- tree
-
 def test_validate_flags_child_identical_to_parent():
     tax = Taxonomy()
     a = tax.add_child(ROOT, ["x", "y"])
@@ -47,8 +45,6 @@ def test_import_plain_text_taxonomy(tmp_path):
     assert tax.size == 3 and tax.children(tax.children(ROOT)[0].id)[0].terms == ["z", "w"]
 
 
-# ---------------------------------------------------------------- components
-
 def test_caseolap_prefers_distinctive_terms():
     tf = np.array([[10.0, 10.0], [0.0, 10.0]])   # term 0 only in cell 0, term 1 everywhere
     df = np.array([[5.0, 5.0], [0.0, 5.0]])
@@ -71,8 +67,6 @@ def test_relation_scorer_is_absolute_not_minmax():
 def test_hdbscan_small_pool_is_all_noise():
     assert (hdbscan_labels(np.random.default_rng(0).random((10, 4)), min_cluster_size=8) == -1).all()
 
-
-# ---------------------------------------------------------------- builder
 
 def _builder(corpus, encoder, **kw):
     cfg = dict(clusterer="kmeans", k=3, relation="none", local="none", max_depth=2,
@@ -293,8 +287,6 @@ def test_umap_builder_valid_and_deterministic(synthetic_corpus, synthetic_encode
         assert not [m for s, m in tax.validate() if s == "error"]
         assert tax.to_dict() == _builder(synthetic_corpus, synthetic_encoder, **kw).build().to_dict()
 
-
-# ---------------------------------------------------------------- evaluation
 
 def test_rerank_and_intrinsic(synthetic_corpus, synthetic_encoder):
     tax = _builder(synthetic_corpus, synthetic_encoder).build()

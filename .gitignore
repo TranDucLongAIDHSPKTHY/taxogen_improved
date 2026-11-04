@@ -3,6 +3,11 @@ __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
 .venv/
 venv/
 
@@ -12,23 +17,45 @@ outputs/
 *.offsets.npy
 *.sha256.json
 
-# Manuscript drafts and correspondence, kept only on the local machine
+# Manuscripts and private working notes, kept only on the local machine
+# (docs/NHAT_KY.md, the summary of the decision log, is public)
 paper/
+docs/AMENDMENT_1.md
+docs/_ban_day_du/
 
 # Human-evaluation answer keys and raw responses are never committed
 **/KEY_DO_NOT_SHARE.json
-**/human_eval/responses/
+**/*DO_NOT_SHARE*
+**/human_eval/
+**/responses_raw/
 
-# Environment / editors / OS
+# Archives of results, which contain the answer keys
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# Secrets
 .env
+.env.*
+*.pem
+*.key
+
+# Local run logs and machine-specific scripts
+logs/
+*.log
+tools/run_amendment_llm.ps1
+
+# Environment / editors / assistants / OS
 .vscode/
 .idea/
+.claude/
+CLAUDE.md
 .DS_Store
 Thumbs.db
 ~$*
-
-# Local run logs
-logs/
+*.tmp
+*.bak
 
 # The original TaxoGen code and its Python 3.7 environment (tools/taxogen_original/setup_original.py)
 external/

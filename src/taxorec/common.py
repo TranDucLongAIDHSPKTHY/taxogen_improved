@@ -23,8 +23,6 @@ import numpy as np
 import yaml
 
 
-# ---------------------------------------------------------------- I/O
-
 def open_text(path, mode: str = "rt"):
     path = str(path)
     if path.endswith(".gz"):
@@ -94,8 +92,6 @@ def read_jsonl(path) -> list[dict]:
     return list(iter_jsonl(path))
 
 
-# ---------------------------------------------------------------- configs
-
 def deep_merge(base: dict, override: dict) -> dict:
     """Recursive merge; a mapping containing `_replace_: true` replaces the
     base mapping instead of being merged into it."""
@@ -143,8 +139,6 @@ def config_hash(cfg: Any, n: int = 10) -> str:
     blob = json.dumps(cfg, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:n]
 
-
-# ---------------------------------------------------------------- runs
 
 PACKAGES = ["numpy", "scipy", "scikit-learn", "pandas", "pyyaml", "sentence-transformers", "transformers",
             "torch", "gensim", "spacy", "umap-learn", "tomotopy", "bertopic"]

@@ -1,4 +1,4 @@
-# Python 3.7 environment of the original TaxoGen code (verified 2026-10-28, Windows)
+# Python 3.7 environment of the original TaxoGen code (verified on Windows)
 numpy==1.16.6
 scipy==1.2.3
 scikit-learn==0.20.4

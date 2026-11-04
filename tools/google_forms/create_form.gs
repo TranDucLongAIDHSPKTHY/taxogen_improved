@@ -10,6 +10,9 @@
  * Question titles start with the item id (R001, I001, ...); that is how
  * `python -m taxorec import-forms` maps the response export back to items,
  * so do not edit the titles.
+ *
+ * The study used a bilingual (Vietnamese and English) version of this form; it is
+ * in commit 86b3047.
  */
 function createForm() {
   var sheet = SpreadsheetApp.getActiveSheet();
@@ -21,14 +24,11 @@ function createForm() {
     if (!(name in col)) throw new Error('missing column: ' + name);
   });
 
-  var form = FormApp.create('Taxonomy annotation / Đánh giá phân cấp chủ đề - ' + sheet.getName());
+  var form = FormApp.create('Taxonomy annotation - ' + sheet.getName());
   form.setDescription(
-    'Thí nghiệm của nhóm nghiên cứu (Khoa Công nghệ thông tin, Trường Đại học Công nghệ Kỹ thuật Hưng Yên). Tham gia tự nguyện, ' +
-    'không thù lao. Làm độc lập, không trao đổi với người khác. Thời gian khoảng 20-30 phút. ' +
-    'Mở link trong cửa sổ ẩn danh (Ctrl+Shift+N), không đăng nhập tài khoản Google, ' +
-    'không dùng chung máy hay trình duyệt với người chấm khác.\n' +
-    'A research-group study; participation is voluntary and unpaid. Work alone; about 20-30 minutes. ' +
-    'Open the link in a private window, signed out, not on a device or browser another annotator uses.');
+    'A research-group study; participation is voluntary and unpaid. Work alone, without discussing ' +
+    'the items with anyone; about 20-30 minutes. Open the link in a private window (Ctrl+Shift+N), ' +
+    'signed out of Google, and not on a device or browser another annotator uses.');
   form.setCollectEmail(false);
   form.setShowLinkToRespondAgain(false);
   form.setProgressBar(true);
@@ -38,20 +38,20 @@ function createForm() {
 
   // declining ends the form at once; `import-forms` drops such rows
   var consent = form.addMultipleChoiceItem();
-  consent.setTitle('Đồng ý tham gia / Consent')
-    .setHelpText('Tôi đã đọc phiếu thông tin. / I have read the information sheet.')
+  consent.setTitle('Consent')
+    .setHelpText('I have read the information sheet.')
     .setChoices([
-      consent.createChoice('Đồng ý tham gia / I agree to take part', FormApp.PageNavigationType.CONTINUE),
-      consent.createChoice('Không đồng ý / I do not agree', FormApp.PageNavigationType.SUBMIT)])
+      consent.createChoice('I agree to take part', FormApp.PageNavigationType.CONTINUE),
+      consent.createChoice('I do not agree', FormApp.PageNavigationType.SUBMIT)])
     .setRequired(true);
-  form.addPageBreakItem().setTitle('Mã người chấm / Annotator ID');
+  form.addPageBreakItem().setTitle('Annotator ID');
   var idItem = form.addTextItem()
-    .setTitle('Mã người chấm / Annotator ID')
-    .setHelpText('Dùng mã được cấp, không ghi họ tên / Use the code you were given, not your name')
+    .setTitle('Annotator ID')
+    .setHelpText('Use the code you were given, not your name')
     .setRequired(true);
   // one capital letter and two digits (e.g. A01); narrow it to the codes handed out
   idItem.setValidation(FormApp.createTextValidation()
-    .setHelpText('Dạng chữ hoa + 2 chữ số, ví dụ A01 / One capital letter and two digits, e.g. A01')
+    .setHelpText('One capital letter and two digits, e.g. A01')
     .requireTextMatchesPattern('^[A-Z][0-9]{2}$')
     .build());
 

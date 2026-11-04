@@ -135,8 +135,6 @@ def _aggregate(rows: list[dict], keys: list[str], metrics: list[str]) -> list[di
     return out
 
 
-# ---------------------------------------------------------------- data
-
 def download(cfg: dict) -> None:
     if cfg["corpus"].get("source") == "dblp":
         papers = Path(cfg["corpus"]["papers"])
@@ -260,8 +258,6 @@ def prepare_corpus(cfg: dict) -> dict:
     return stats
 
 
-# ---------------------------------------------------------------- taxonomy
-
 def _method_spec(cfg: dict, name: str, log=print) -> dict:
     """The method's config, with parameters chosen by tune-taxonomy applied
     (unless taxonomy.use_tuned is false)."""
@@ -384,7 +380,7 @@ def tuning_rule(tuning: dict, name: str) -> dict:
 
 
 def select_params(rows: list[dict], rule: dict) -> tuple[dict, list[dict]]:
-    """Pre-registered selection rule: among configurations with enough term
+    """Selection rule fixed before tuning: among configurations with enough term
     coverage and nodes, the lowest mean rank over NPMI (higher is better),
     subsumption (higher) and sibling overlap (lower); ties -> grid order."""
     eligible = [r for r in rows if r["term_coverage"] >= rule.get("min_term_coverage", 0.3)
@@ -591,8 +587,6 @@ def evaluate_taxonomies(cfg: dict, names: list[str] | None = None, force: bool =
     return summary
 
 
-# ---------------------------------------------------------------- human evaluation
-
 def make_human_eval(cfg: dict, force: bool = False) -> Path:
     L, h = Layout(cfg), cfg["human_eval"]
     if L.frozen_pointer.exists() and not force:
@@ -719,8 +713,6 @@ def human_eval_holm(cfgs: list[dict]) -> list[dict]:
     return rows
 
 
-# ---------------------------------------------------------------- recommendation
-
 def item_paths(cfg: dict, items: list[dict], names: list[str]) -> dict[str, list[tuple]]:
     L, top_k = Layout(cfg), cfg["rec"].get("taxonomy_top_k", 20)
     tokens = None
@@ -807,8 +799,6 @@ def run_rec(cfg: dict, only: list[str] | None = None) -> dict:
     run.finish({n: v["test"] for n, v in results.items()})
     return results
 
-
-# ---------------------------------------------------------------- report & archive
 
 def _md_table(rows: list[dict], cols: list[str]) -> str:
     def fmt(v):

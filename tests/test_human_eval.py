@@ -54,7 +54,7 @@ def _simulate(b, task, n_ann=12, seed=0, fabricate=False):
     rows = []
     base_p = {it["item_id"]: rng.uniform(0.2, 0.95) for it in items}
     if fabricate:
-        # the pattern found in the old data: every annotator has the same number of 'yes'
+        # a suspicious pattern: every annotator has the same number of 'yes'
         real = [it for it in items if not it["is_check"]]
         base = np.array([rng.random() < base_p[it["item_id"]] for it in real])
         for a in range(n_ann):
@@ -135,9 +135,8 @@ def test_forms_rows_and_export_roundtrip(batch, tmp_path):
     titles = {r["item_id"]: r["title"] for r in rows}
     # the third person declined consent, so the form ended with no ID and no answers
     export = {"Timestamp": ["2026/11/02 10:00:00", "2026/11/02 11:30:00", "2026/11/02 12:00:00"],
-              "Đồng ý tham gia / Consent": ["Đồng ý tham gia / I agree to take part"] * 2
-              + ["Không đồng ý / I do not agree"],
-              "Mã người chấm / Annotator ID (A01-A20)": ["A01", "A02", ""]}
+              "Consent": ["I agree to take part"] * 2 + ["I do not agree"],
+              "Annotator ID (A01-A20)": ["A01", "A02", ""]}
     for it in b["relation"]:
         export[titles[it["item_id"]]] = ["yes", "no", ""]
     for it in b["intrusion"]:
@@ -151,6 +150,25 @@ def test_forms_rows_and_export_roundtrip(batch, tmp_path):
     assert not validate_responses(intr, "intrusion", [it["item_id"] for it in b["intrusion"]])
     a01 = intr[intr["annotator_id"] == "A01"].set_index("item_id")["answer"]
     assert all(a01[it["item_id"]] == str(it["intruder_index"] + 1) for it in b["intrusion"])
+
+
+def test_import_reads_the_bilingual_exports_of_the_study(batch, tmp_path):
+    # the forms of the study were bilingual and owned by a Google account in the Vietnamese
+    # locale: Vietnamese timestamp column, consent answers and yes/no answers
+    _, b = batch
+    titles = {r["item_id"]: r["title"] for r in forms_rows(b)}
+    export = {"Dấu thời gian": ["2026/10/27 1:29:59 CH GMT+7", "2026/10/27 2:00:00 CH GMT+7"],
+              "Đồng ý tham gia / Consent": ["Đồng ý tham gia / I agree to take part", "Không đồng ý / I do not agree"],
+              "Mã người chấm / Annotator ID": ["A01", ""]}
+    for it in b["relation"]:
+        export[titles[it["item_id"]]] = ["Có", ""]
+    for it in b["intrusion"]:
+        export[titles[it["item_id"]]] = ["1. x", ""]
+    pd.DataFrame(export).to_csv(tmp_path / "export.csv", index=False)
+    out = import_form_export(tmp_path / "export.csv", tmp_path / "responses")
+    rel = load_responses([out["relation"]], "relation")
+    assert set(rel["annotator_id"]) == {"A01"} and set(rel["answer"]) == {"yes"}
+    assert set(rel["submitted_at"]) == {"2026-10-27T13:29:59+07:00"}
 
 
 def test_analyze_and_validate(batch, tmp_path):

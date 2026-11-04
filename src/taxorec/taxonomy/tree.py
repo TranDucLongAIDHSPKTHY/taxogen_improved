@@ -33,7 +33,6 @@ class Taxonomy:
         self.nodes: dict[str, Node] = {ROOT: Node(ROOT, None, 0)}
         self._children: dict[str, list[str]] = defaultdict(list)
 
-    # ---------------------------------------------------------------- structure
     @property
     def root(self) -> Node:
         return self.nodes[ROOT]
@@ -85,7 +84,6 @@ class Taxonomy:
     def path_labels(self, node_id: str) -> list[str]:
         return [a.label for a in self.ancestors(node_id)] + [self.nodes[node_id].label]
 
-    # ---------------------------------------------------------------- checks
     def validate(self) -> list[tuple[str, str]]:
         """(severity, message) pairs. 'error' issues make a taxonomy unusable:
         empty nodes, and children whose term set equals their parent's (a
@@ -149,7 +147,6 @@ class Taxonomy:
                 copy.general_terms = list(node.general_terms)
         return out
 
-    # ---------------------------------------------------------------- persistence
     def to_dict(self) -> dict:
         return {"method": self.method, "params": self.params,
                 "nodes": [asdict(n) for n in sorted(self.nodes.values(), key=lambda n: (n.level, n.id))]}

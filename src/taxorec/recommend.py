@@ -26,8 +26,6 @@ from taxorec.models.recommenders import Recommender
 INF_RANK = np.iinfo(np.int64).max
 
 
-# ---------------------------------------------------------------- data & split
-
 def kcore(df: pd.DataFrame, k: int, k_item: int | None = None) -> pd.DataFrame:
     """Iteratively drop users with fewer than k and items with fewer than
     k_item (default k) interactions."""
@@ -124,8 +122,6 @@ def leave_last_out(df: pd.DataFrame, min_len: int = 3) -> Split:
     return Split(users, items, train, valid, test)
 
 
-# ---------------------------------------------------------------- metrics
-
 def target_ranks(scores: np.ndarray, targets: np.ndarray, history: sp.csr_matrix) -> np.ndarray:
     """0-based rank of each user's target among unseen items, placing it after
     every other item with an equal score; INF_RANK if the target is masked."""
@@ -188,8 +184,6 @@ def evaluate(model: Recommender, users: np.ndarray, targets: np.ndarray, ks=(5, 
         summary["coverage"] = float(covered.mean())
     return {"summary": summary, "ranks": ranks, "covered": covered}
 
-
-# ---------------------------------------------------------------- tuning
 
 def param_grid(grid: dict[str, list]) -> list[dict]:
     if not grid:

@@ -34,8 +34,6 @@ def term_to_text(term: str) -> str:
     return term.replace("_", " ")
 
 
-# ---------------------------------------------------------------- encoders
-
 class Encoder:
     name = "encoder"
 
@@ -261,8 +259,6 @@ def make_encoder(cfg: dict, corpus: Corpus | None = None, seed: int = 0) -> Enco
     raise ValueError(f"unknown encoder type {kind!r}")
 
 
-# ---------------------------------------------------------------- clustering
-
 def adaptive_min_cluster_size(n: int, divisor: float, floor: int, ceiling: int) -> int:
     """HDBSCAN's min_cluster_size scaled with the pool, so the root yields broad
     groups rather than hundreds of micro-clusters."""
@@ -327,8 +323,6 @@ def recenter(x: np.ndarray) -> np.ndarray:
     return l2_normalize(x - x.mean(axis=0, keepdims=True))
 
 
-# ---------------------------------------------------------------- CaseOLAP ranking
-
 def cell_statistics(corpus: Corpus, cells: list[np.ndarray], term_ids) -> tuple[np.ndarray, np.ndarray]:
     term_ids = np.asarray(term_ids, dtype=np.int64)
     tf = np.zeros((len(cells), len(term_ids)))
@@ -378,8 +372,6 @@ def rank_terms(corpus: Corpus, term_ids, node_docs, sibling_docs: Iterable = ())
     score = caseolap_scores(tf, df)[0]
     return term_ids[np.lexsort((term_ids, -score))]
 
-
-# ---------------------------------------------------------------- relation scoring
 
 _SPLIT = re.compile(r"[_\s]+")
 
