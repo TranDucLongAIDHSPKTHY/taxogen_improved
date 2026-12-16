@@ -115,3 +115,17 @@ Before any reading of the test documents and before any annotation sheet.
   files, the frozen annotation batch with its answer key, and the annotations with annotator codes
   only (no names, no submission times), published with the annotators' agreement. The human
   evaluation results are reproduced exactly from the package.
+
+## 2026-12-16 — Second study: automatic measures against the human relation judgments
+
+- Question: do automatic measures predict whether people judge a parent-child relation valid? The
+  study compares node coherence (NPMI) with relation-aware measures (cross-level NPMI, document
+  subsumption, embedding similarity), item by item, on the frozen human judgments; nothing new is
+  collected. Plan: `docs/META_EVAL_PLAN.md`; code: `tools/meta_eval.py`, `src/taxorec/meta_eval.py`.
+- DBLP and Fashion are the development corpora of this study: a feasibility analysis on them
+  shaped the measures and the combined score (Appendix A of the plan). Baby is held out: none of the
+  plan's measures had been compared with its judgments. The Baby judgments were used before for the
+  main analyses, the intrusion-difficulty analysis and the LLM-judge calibration.
+- No LLM judge: the GPU was in use for other work; the earlier calibration is reported as it is.
+- The plan and the code are pushed before `tools/meta_eval.py confirm` reads the Baby judgments;
+  that run happens once and is recorded in `outputs/baby_products/eval/meta_eval_access.json`.

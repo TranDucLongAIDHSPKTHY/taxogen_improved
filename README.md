@@ -29,8 +29,9 @@ comparison, statistical tests and dataset roles before the first test
 evaluation, and every main test evaluation ran on it with no local changes.
 It is a dated plan, not a registered protocol. A summary of the decision log
 is `docs/NHAT_KY.md`; the full log, in Vietnamese, is the same file at that
-commit. Later commits add the baselines under "Additional baselines" and the
-scripts under "Exploratory analyses"; otherwise they change only
+commit. Later commits add the baselines under "Additional baselines", the
+scripts under "Exploratory analyses" and a second study with its own dated
+plan (`docs/META_EVAL_PLAN.md`, see "Second study"); otherwise they change only
 documentation, comments, the wording of the annotation materials, tests, the
 license and the ignore rules.
 
@@ -209,6 +210,27 @@ annotations. Run them from the repository root, e.g.
 The annotations and answer keys are not in this repository, so the two
 annotation scripts need them in `outputs/<dataset>/human_eval/`.
 
+### Second study: automatic measures against human judgments
+
+Do automatic measures predict whether people judge a parent-child relation
+valid? The study reuses the frozen relation judgments and compares node
+coherence (NPMI) with relation-aware measures (cross-level NPMI, document
+subsumption, embedding similarity), item by item. Its dated plan is
+`docs/META_EVAL_PLAN.md`: DBLP and Fashion are its development corpora and Baby
+is held out.
+
+```bash
+python tools/meta_eval.py dev       # DBLP and Fashion only
+python tools/meta_eval.py confirm   # the single run with Baby: primary tests and all secondary analyses
+```
+
+Both read the annotations and answer keys in `outputs/<dataset>/human_eval/`
+(from the data package) and the build documents; neither reads test documents
+or calls an LLM. `confirm` refuses to run on uncommitted code, on a commit that
+is not on `origin/main`, or a second time, and records its run in
+`outputs/baby_products/eval/meta_eval_access.json` before computing. Results:
+`outputs/_meta_eval/<stage>.json` and `.md`.
+
 ## Reproducibility
 
 * Every command runs with `PYTHONHASHSEED=0` (the CLI restarts itself with it
@@ -241,6 +263,7 @@ src/taxorec/
     components.py        encoders, clustering, CaseOLAP ranking, BM25-cosine scoring
     evaluate.py          automatic metrics and item-to-path assignment
   human_eval.py          displayed terms, sampling, blinded sheets, integrity checks, statistics
+  meta_eval.py           second study: relation measures, two-way bootstrap of correlations
   recommend.py           split, full-ranking metrics, tuning
   llm.py                 cached chat client (Ollama, OpenAI)
   llm_judge.py           LLM judge (failed calibration; not used for any result)
@@ -252,7 +275,9 @@ tools/google_forms/      Apps Script that builds the annotation form
 tools/taxogen_original/  set-up and driver of the original TaxoGen code
 tools/amendment1.py      additions made after the main results
 tools/exploratory/       post hoc analyses quoted in the paper
+tools/meta_eval.py       second study (development and confirmatory runs)
 docs/NHAT_KY.md          summary of the decision log
+docs/META_EVAL_PLAN.md   dated plan of the second study
 ```
 
 ## Protocol choices that matter
