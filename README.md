@@ -14,7 +14,7 @@ commit and sha256 of every input file (`outputs/<dataset>/runs/`).
 ## Data
 
 The release
-[`improved_taxogen_v1`](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/releases/tag/improved_taxogen_v1)
+[`improved_taxogen_v1`](https://github.com/TranDucLongAIDHSPKTHY/taxogen_improved/releases/tag/improved_taxogen_v1)
 has `improved_taxogen_v1_data.zip` attached: the taxonomies (seed-42 trees,
 five seeds, and the added LLM and published-settings trees), the result files,
 the frozen annotation batch with its answer key, and the anonymized annotations
@@ -23,7 +23,7 @@ datasets are not included.
 
 ## Analysis plan
 
-Commit [`86b3047`](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/tree/86b304793cf6d4582d27f753e5f87012cb63ee19)
+Commit [`86b3047`](https://github.com/TranDucLongAIDHSPKTHY/taxogen_improved/tree/86b304793cf6d4582d27f753e5f87012cb63ee19)
 fixed the methods, tuning grids, selection rule, ablation grid, matched-size
 comparison, statistical tests and dataset roles before the first test
 evaluation, and every main test evaluation ran on it with no local changes.
@@ -220,7 +220,11 @@ valid? The study reuses the frozen relation judgments and compares node
 coherence (NPMI) with relation-aware measures (cross-level NPMI, document
 subsumption, embedding similarity), item by item. Its dated plan is
 `docs/META_EVAL_PLAN.md`: DBLP and Fashion are its development corpora and Baby
-is held out.
+is held out. The plan and its code are commit `cbfb8d0` of this repository. They
+were first pushed, with the same files, as commit `96f52f2` of
+[improved_taxogen](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/tree/96f52f2ec9e09e50dfde84715df98a17fdb810c4)
+at 15:32:48 UTC on 16 December 2026, before the confirmatory run; the records
+of that run name commit `96f52f2`.
 
 ```bash
 python tools/meta_eval.py dev       # DBLP and Fashion only

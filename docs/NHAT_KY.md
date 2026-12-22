@@ -3,7 +3,7 @@
 Decisions, rule changes and readings of the test documents, by date. This summary was written on
 2026-11-04, after the results were known. The entries up to the design freeze (2026-10-29) condense
 the full log, `docs/NHAT_KY.md` at commit
-[`86b3047`](https://github.com/TranDucLongAIDHSPKTHY/improved_taxogen/blob/86b304793cf6d4582d27f753e5f87012cb63ee19/docs/NHAT_KY.md)
+[`86b3047`](https://github.com/TranDucLongAIDHSPKTHY/taxogen_improved/blob/86b304793cf6d4582d27f753e5f87012cb63ee19/docs/NHAT_KY.md)
 (in Vietnamese); where the two differ, the full log prevails.
 
 ## 2026-10-29 — Set-up
@@ -174,3 +174,16 @@ its access record was not touched.
   `outputs/_exploratory/META_EVAL_ROBUSTNESS.md` and `meta_eval_robustness.json`.
 - `pytest -q`: 102 passed. SHA-256 of the raw data files recomputed: identical to the recorded
   hashes, and the DBLP files to the hashes in `src/taxorec/data.py`.
+
+## 2026-12-22 — Repository: taxogen_improved
+
+- The project repository is now https://github.com/TranDucLongAIDHSPKTHY/taxogen_improved. The
+  history was moved from improved_taxogen with the same files, authors and dates; one line was
+  removed from the messages of two commits, which changed their ids: `96f52f2` is `cbfb8d0` here
+  and `83fa296` is `cece4d7`. The other commits and the tag `improved_taxogen_v1` are unchanged.
+- The entries above, `meta_eval_access.json` and `confirm.json` name `96f52f2`, the commit the
+  confirmatory run used. Its push time (15:32:48 UTC on 16 December 2026) is recorded by GitHub in
+  improved_taxogen, which stays public.
+- Release `improved_taxogen_v1` was created here with the same `improved_taxogen_v1_data.zip`
+  (SHA-256 `0080f647aeaecf041d14a76c7c7c3d099a3a366e61e593aacc1d1ff1a4117cf1`); the README links
+  to it.
