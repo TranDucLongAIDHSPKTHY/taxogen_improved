@@ -129,3 +129,48 @@ Before any reading of the test documents and before any annotation sheet.
 - No LLM judge: the GPU was in use for other work; the earlier calibration is reported as it is.
 - The plan and the code are pushed before `tools/meta_eval.py confirm` reads the Baby judgments;
   that run happens once and is recorded in `outputs/baby_products/eval/meta_eval_access.json`.
+
+## 2026-12-16 — Second study: the confirmatory run on Baby
+
+- `python tools/meta_eval.py confirm` ran once, from 22:33:13 to 22:43 local time (UTC+7), on commit
+  `96f52f2` (clean tree, on `origin/main`; GitHub `pushed_at` 15:32:48 UTC, 25 seconds before the
+  run started). Not forced; exit code 0. Access record:
+  `outputs/baby_products/eval/meta_eval_access.json`; results: `outputs/_meta_eval/confirm.json`
+  and `confirm.md`.
+- Primary tests on Baby (48 relations, 9 annotators; one-sided bootstrap, Holm over four): H1
+  rho(M3) 0.49 [0.18, 0.66], p_Holm 0.0024; H2 rho(M4) 0.31 [0.04, 0.55], p_Holm 0.0144; H3
+  rho(M6) 0.62 [0.31, 0.77], p_Holm 0.0004; H4 rho(M7) - rho(M1) 0.57 [0.22, 0.84], p_Holm 0.0024.
+  All four established.
+- Node NPMI: pooled rho -0.05 [-0.22, 0.11]; the upper bound is below 0.30, so the plan's
+  criterion for "no useful agreement" is met.
+- Secondary: at the system level, M1, M2, M3, M4 and M7 ordered the two methods against the
+  annotators on Baby; M6 agreed on all three corpora (its overlap with the relation filter of
+  TaxoGen-Improved is stated in the paper).
+- Exploratory, after the run: `tools/exploratory/exploratory_meta_eval_offset.py` compares the
+  relation measures of the two methods at the same majority verdict, and prints the example
+  relations quoted in the paper. On Baby, cross-level NPMI is lower for TaxoGen-Improved at the
+  same verdict; on Fashion and DBLP the offset runs the other way.
+
+## 2026-12-17 — Second study: reproduction audit and exploratory robustness checks
+
+Both scripts read the Baby judgments again; each read is recorded first in
+`outputs/baby_products/eval/exploratory_access.json`. The confirmatory stage was not run again and
+its access record was not touched.
+
+- `tools/exploratory/audit_meta_eval_recompute.py` (05:57–06:08 local time, commit `96f52f2` plus
+  uncommitted exploratory scripts): (1) recomputes 107 point estimates with independent code
+  (scipy, scikit-learn, own Fleiss' kappa); largest gap to `confirm.json` 1.5e-16. (2) repeats the
+  whole confirmatory computation with the same functions and seeds; 4,139 of 4,140 fields identical,
+  the remaining one a tuple-versus-list form of the same integrity warning, no numeric difference.
+  Results: `outputs/_exploratory/META_EVAL_AUDIT.md` and `meta_eval_audit.json`.
+- `tools/exploratory/exploratory_meta_eval_robustness.py` (06:02, new seeds 2526, 2726, 2926;
+  10,000 replicates; not in the plan): (A) bootstrap over parent groups (Baby 48 relations in 27
+  groups, Fashion 66 in 26, DBLP 50 in 21): H1 to H4 stay established (p_Holm 0.0057, 0.0192,
+  0.0016, 0.0057); pooled node NPMI 95% interval [-0.19, 0.09]. (B) intervals for the method
+  differences: people Baby +0.194 [-0.03, 0.42], DBLP +0.232 [-0.00, 0.46], Fashion +0.291
+  [0.12, 0.46]; cross-level NPMI on Baby -0.229 [-0.40, -0.05]. (C) paired rho(M7) - rho(Mk),
+  pooled: M3 +0.12 [0.03, 0.19], M4 +0.10 [0.01, 0.19], M5 +0.11 [-0.01, 0.24], M6 +0.07
+  [-0.03, 0.17]; on Baby M7 - M6 -0.03 [-0.19, 0.17]. Results:
+  `outputs/_exploratory/META_EVAL_ROBUSTNESS.md` and `meta_eval_robustness.json`.
+- `pytest -q`: 102 passed. SHA-256 of the raw data files recomputed: identical to the recorded
+  hashes, and the DBLP files to the hashes in `src/taxorec/data.py`.

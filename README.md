@@ -205,6 +205,9 @@ annotations. Run them from the repository root, e.g.
 | `exploratory_tax_ties.py` | why taxonomy-only recommenders score zero | validation items |
 | `exploratory_example_llm_node.py`, `exploratory_example_term_split_nodes.py` | example nodes quoted in the paper | saved trees, val |
 | `pruning_depth.py` | levels removed when trees are pruned to the matched size | saved trees |
+| `exploratory_meta_eval_offset.py` | relation measures of the two methods at the same verdict (second study, after its confirmatory run) | `outputs/_meta_eval/confirm.json`, answer keys |
+| `exploratory_meta_eval_robustness.py` | second study, after its confirmatory run: bootstrap over parent groups, intervals for the method differences, paired rho(M7) - rho(Mk) | `confirm.json`, annotations, answer keys |
+| `audit_meta_eval_recompute.py` | second study: independent recomputation of the point estimates and a repeat of the confirmatory computation, compared field by field with `confirm.json` | `confirm.json`, annotations, answer keys, build documents |
 | `build_taxogen_paper_settings.py` | TaxoGen with the published DBLP settings | build documents (nothing scored) |
 
 The annotations and answer keys are not in this repository, so the two
